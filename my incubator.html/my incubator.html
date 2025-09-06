@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Incubator</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #fce4ec);
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 2.2em;
+      margin-bottom: 15px;
+    }
+    .form-container {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .form-container:hover {
+      transform: scale(1.01);
+    }
+    .form-container h2 {
+      text-align: center;
+      color: #34495e;
+      margin-bottom: 15px;
+    }
+    .form-container input, .form-container select, .form-container button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    .form-container button {
+      background: #3498db;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .form-container button:hover {
+      background: #2980b9;
+    }
+    .lots-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 25px;
+    }
+    .lot-card {
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 18px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .lot-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+    }
+    .lot-card h3 {
+      margin: 0 0 10px;
+      color: #2c3e50;
+      font-size: 1.3em;
+    }
+    .lot-card p {
+      margin: 6px 0;
+      color: #555;
+    }
+    .btn-mirage {
+      background: #ff9800;
+      color: white;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.3s;
+    }
+    .btn-mirage:hover {
+      background: #e68900;
+    }
+    .delete-btn {
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.3s;
+    }
+    .delete-btn:hover {
+      background: #c0392b;
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.85em;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    .tag.poule { background: #ffe082; color: #795548; }
+    .tag.pintade { background: #c5e1a5; color: #33691e; }
+    .tag.canard { background: #80deea; color: #004d40; }
+    .tag.dinde { background: #ffab91; color: #bf360c; }
+    .tag.caille { background: #b39ddb; color: #311b92; }
+
+    /* Nouveau style pour le bouton télécharger */
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 30px auto 10px;
+      padding: 14px 20px;
+      background-color: #4caf50;
+      color: #fff;
+      font-size: 1.2em;
+      font-weight: bold;
+      border-radius: 12px;
+      text-decoration: none;
+      width: fit-content;
+      transition: background 0.3s;
+    }
+    .download-btn:hover {
+      background-color: #388e3c;
+    }
+    .download-btn i {
+      margin-right: 10px;
+    }
+  </style>
+  <!-- Icônes Font Awesome pour l'icône de téléchargement -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <h1>🐣 My Incubator</h1>
+
+  <div class="form-container">
+    <h2>Ajouter un lot d'œufs</h2>
+    <input type="text" id="nomLot" placeholder="Nom du lot (ex: Lot A)">
+    <select id="espece">
+      <option value="poule">🐓 Poule (21 jours)</option>
+      <option value="pintade">🐦 Pintade (28 jours)</option>
+      <option value="canard">🦆 Canard (28 jours)</option>
+      <option value="dinde">🦃 Dinde (28 jours)</option>
+      <option value="caille">🥚 Caille (17 jours)</option>
+    </select>
+    <input type="number" id="quantite" placeholder="Nombre d'œufs">
+    <button id="btnAjouter">Ajouter</button>
+  </div>
+
+  <div class="lots-container" id="lotsContainer"></div>
+
+  <!-- Bouton Télécharger l'application -->
+  <a href="https://wa.me/2290161111533?text=Demande%20l'application" target="_blank" class="download-btn">
+    <i class="fas fa-download"></i> Télécharger l'application maintenant
+  </a>
+
+  <script>
+    const especes = {
+      poule: { duree: 21, mirage: 7 },
+      pintade: { duree: 28, mirage: 14 },
+      canard: { duree: 28, mirage: 14 },
+      dinde: { duree: 28, mirage: 14 },
+      caille: { duree: 17, mirage: 6 }
+    };
+
+    function joursRestants(dateCible) {
+      const today = new Date();
+      const cible = new Date(dateCible);
+      const diff = Math.ceil((cible - today) / (1000 * 60 * 60 * 24));
+      return diff >= 0 ? diff : 0;
+    }
+
+    function ajouterLot() {
+      const nom = document.getElementById("nomLot").value.trim();
+      const espece = document.getElementById("espece").value;
+      const quantite = parseInt(document.getElementById("quantite").value);
+
+      if (!nom || !espece || isNaN(quantite) || quantite <= 0) {
+        alert("Veuillez remplir tous les champs correctement.");
+        return;
+      }
+
+      const depot = new Date();
+      const lot = {
+        id: Date.now(),
+        nom,
+        espece,
+        quantiteInitiale: quantite, 
+        quantite,                     
+        dateDepot: depot.toISOString()
+      };
+
+      const lots = JSON.parse(localStorage.getItem("lots")) || [];
+      lots.push(lot);
+      localStorage.setItem("lots", JSON.stringify(lots));
+
+      document.getElementById("nomLot").value = "";
+      document.getElementById("quantite").value = "";
+
+      renderLots();
+    }
+
+    function supprimerLot(id) {
+      let lots = JSON.parse(localStorage.getItem("lots")) || [];
+      lots = lots.filter(lot => lot.id !== id);
+      localStorage.setItem("lots", JSON.stringify(lots));
+      renderLots();
+    }
+
+    function effectuerMirage(idLot) {
+      const lots = JSON.parse(localStorage.getItem("lots")) || [];
+      const lot = lots.find(l => l.id === idLot);
+     
+      if (!lot) return;
+
+      const restants = prompt(`Lot: ${lot.nom} (${lot.espece})\nTu avais ${lot.quantiteInitiale} œufs au départ.\n👉 Combien d'œufs sont restés fertiles après le mirage ?`, lot.quantite);
+
+      if (restants !== null) {
+        const nb = parseInt(restants);
+        if (!isNaN(nb) && nb >= 0 && nb <= lot.quantiteInitiale) {
+          lot.quantite = nb;
+          localStorage.setItem("lots", JSON.stringify(lots));
+          renderLots();
+          alert("✅ Mirage enregistré : " + nb + " œufs restants.");
+        } else {
+          alert("⚠️ Nombre invalide. Essaie encore.");
+        }
+      }
+    }
+
+    function checkNotifications(lot, mirage, eclosion) {
+      const today = new Date().toDateString();
+      if (new Date(mirage).toDateString() === today) {
+        alert(`🔔 Rappel : Mirage aujourd'hui pour le lot "${lot.nom}" (${lot.espece}) !`);
+      }
+      if (new Date(eclosion).toDateString() === today) {
+        alert(`🎉 Éclosion prévue aujourd'hui pour le lot "${lot.nom}" (${lot.espece}) !`);
+      }
+    }
+
+    function renderLots() {
+      const lots = JSON.parse(localStorage.getItem("lots")) || [];
+      const container = document.getElementById("lotsContainer");
+      container.innerHTML = "";
+
+      lots.forEach(lot => {
+        const espece = especes[lot.espece];
+        const depot = new Date(lot.dateDepot);
+
+        const eclosion = new Date(depot);
+        eclosion.setDate(depot.getDate() + espece.duree);
+
+        const mirage = new Date(depot);
+        mirage.setDate(depot.getDate() + espece.mirage);
+
+        const joursMirage = joursRestants(mirage);
+        const joursEclosion = joursRestants(eclosion);
+
+        checkNotifications(lot, mirage, eclosion);
+
+        const card = document.createElement("div");
+        card.className = "lot-card";
+        card.innerHTML = `
+          <span class="tag ${lot.espece}">${lot.espece.toUpperCase()}</span>
+          <h3>${lot.nom}</h3>
+          <p>Œufs déposés au départ : <strong>${lot.quantiteInitiale}</strong></p>
+          <p>Œufs restants après mirage : <strong>${lot.quantite}</strong></p>
+          <p>Déposé le : ${depot.toLocaleDateString()}</p>
+          <p>🔦 Mirage : ${mirage.toLocaleDateString()} (${joursMirage} jours restants)</p>
+          <p>🐣 Éclosion : ${eclosion.toLocaleDateString()} (${joursEclosion} jours restants)</p>
+          <button onclick="effectuerMirage(${lot.id})" class="btn-mirage">Mirage </button>
+          <button onclick="supprimerLot(${lot.id})" class="delete-btn">Supprimer</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("btnAjouter").addEventListener("click", ajouterLot);
+    renderLots();
+  </script>
+  <header>
+
+    
+  </header>
+</body>
+</html>
